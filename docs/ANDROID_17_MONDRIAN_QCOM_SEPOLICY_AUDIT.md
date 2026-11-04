@@ -35,8 +35,8 @@ Date: 2026-11-04. **AUDIT ONLY.** No old Qualcomm sepolicy is activated, no `app
 
 - [x] Historical policy tree, Make integration, parser-time CIL mutation and broad untrusted HAL clients identified.
 - [x] Official AOSP17 sepolicy root/version and documented vendor policy API identified.
-- [x] Isolated host-only source integrity checks created, without executing old build hooks.
-- [ ] Official AOSP17 exact-tree/README source CI result confirmed.
+- [x] Historical Qualcomm source-only audit [CI PASS #41801320203](https://github.com/PixelExperience-Reborn/device_qcom_sepolicy/actions/runs/41801320203), no old Make/append script executed.
+- [x] Official AOSP17 SELinux exact root tree and supported vendor/product BoardConfig APIs [CI PASS #41801320540](https://github.com/PixelExperience-Reborn/device_qcom_sepolicy/actions/runs/41801320540). Source-only checks, not sepolicy compile or VTS.
 - [ ] Independent PE-Reborn mondrian/comon SELinux policy implemented and compiled.
 - [ ] Full neverallow/compatibility/VTS and enforcing device boot validated.
 
