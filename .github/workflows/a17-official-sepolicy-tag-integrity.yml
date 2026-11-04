@@ -1,0 +1,59 @@
+name: P2 official AOSP17 sepolicy exact tree and device policy source contract
+
+on:
+  push:
+    branches:
+      - audit/a17-native-qcom-sepolicy-20261104
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  official-sepolicy-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            docs
+            tools
+          sparse-checkout-cone-mode: false
+      - name: Verify official Android17 root tree and native device/vendor policy mechanism
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64
+          import json
+          from urllib.request import Request,urlopen
+
+          prefix="https://android.googlesource.com/platform/system/sepolicy/+/refs/tags/android-17.0.0_r1/"
+          def get(path,fmt):
+              with urlopen(Request(prefix+path+"?format="+fmt,
+                                   headers={"User-Agent":"PixelExperience-Reborn-A17-native-SELinux"}),
+                           timeout=60) as result:
+                  return result.read()
+          raw=get("","JSON").decode("utf-8")
+          assert raw.startswith(")]}'"),"not official Gitiles JSON"
+          tree=json.loads(raw.split("\n",1)[1])
+          assert tree["id"]=="f0e857a84958d5472dee9187c54f7b4f191a415a",tree.get("id")
+          paths={entry["name"] for entry in tree["entries"]}
+          for required in ("build","private","public","vendor","prebuilts","compat",
+                           "tests","tools","mac_permissions","Android.bp","README.md"):
+              assert required in paths,required
+          readme=base64.b64decode(get("README.md","TEXT")).decode("utf-8")
+          for symbol in ("BOARD_VENDOR_SEPOLICY_DIRS","SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS",
+                         "SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS",
+                         "PRODUCT_PUBLIC_SEPOLICY_DIRS","PRODUCT_PRIVATE_SEPOLICY_DIRS",
+                         "BOARD_ODM_SEPOLICY_DIRS","BOARD_SEPOLICY_M4DEFS"):
+              assert symbol in readme,symbol
+          assert "device-specific policy" in readme.lower()
+          assert "neverallow" in readme.lower() or "policy" in readme.lower()
+          print("PASS: exact tagged official AOSP17 SEPolicy tree and native vendor/product policy API")
+          print("NOT TESTED: sepolicy compile, neverallow, VTS, HAL VINTF or mondrian boot")
+          PY
