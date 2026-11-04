@@ -1,0 +1,32 @@
+name: P2 archived Qualcomm sepolicy hazardous build-hook audit
+
+on:
+  push:
+    branches:
+      - audit/a17-native-qcom-sepolicy-20261104
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  legacy-sepolicy-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            docs
+            tools
+            SEPolicy.mk
+            append.sh
+            generic/private/untrusted_app_32.te
+            generic/public/attributes
+            generic/product/private/property_contexts
+          sparse-checkout-cone-mode: false
+      - name: Inspect old Make CIL mutation and untrusted HAL rules — never execute old scripts
+        run: python3 tools/verify_a17_qcom_sepolicy_legacy.py
