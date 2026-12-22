@@ -68,6 +68,7 @@ vendor_dpmd_socket_perm(system_app)
 vendor_dpmd_socket_perm(untrusted_app)
 vendor_dpmd_socket_perm(untrusted_app_25)
 vendor_dpmd_socket_perm(platform_app)
+vendor_dpmd_socket_perm(platform_app_36)
 #allow vendor_dpmd to write to /proc/net/sys
 allow vendor_dpmd proc_net:file write;
 #self kill rule to kill vendor_dpmd child process which executes iptable commands

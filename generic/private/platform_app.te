@@ -61,3 +61,25 @@ typeattribute platform_app hal_wifi_client;
 get_prop(platform_app, radio_cdma_ecm_prop)
 
 unix_socket_connect(platform_app, vendor_dpmtcm, vendor_tcmd);
+
+# Android 17 runs the apps signed with the platform key that target SDK 36 or lower (all the
+# Qualcomm and Xiaomi prebuilt apps) in platform_app_36, and platform_app only from SDK 37: the
+# same rules for both.
+get_prop(platform_app_36, vendor_persist_camera_prop)
+allow platform_app_36 vendor_cne_service:service_manager find;
+allow platform_app_36 vendor_dpmservice:service_manager find;
+allow platform_app_36 { vendor_dpmd_socket vendor_dpmtcm_socket }:sock_file w_file_perms;
+allow platform_app_36 vendor_dpmd:unix_stream_socket connectto;
+userdebug_or_eng(`
+  r_dir_file(platform_app_36, vendor_seemp_data_file)
+  allow platform_app_36 vendor_seemp_data_file:file w_file_perms;
+')
+allow platform_app_36 vendor_color_service:service_manager find;
+get_prop(platform_app_36, vendor_wigig_core_prop)
+allow platform_app_36 soundtrigger_middleware_service:service_manager find;
+set_prop(platform_app_36, vendor_wlc_prop);
+hal_client_domain(platform_app_36, hal_wificfr)
+typeattribute platform_app_36 hal_wifi_supplicant_client;
+typeattribute platform_app_36 hal_wifi_client;
+get_prop(platform_app_36, radio_cdma_ecm_prop)
+unix_socket_connect(platform_app_36, vendor_dpmtcm, vendor_tcmd);

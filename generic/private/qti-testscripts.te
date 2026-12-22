@@ -86,6 +86,7 @@ userdebug_or_eng(`
   allow domain qti-testscripts:process sigchld;
   binder_use(qti-testscripts)
   allow platform_app qti-testscripts:unix_stream_socket { read write connectto};
+  allow platform_app_36 qti-testscripts:unix_stream_socket { read write connectto};
   allow system_app qti-testscripts:unix_stream_socket { read write connectto};
   allow system_server qti-testscripts:binder { transfer call };
   allow untrusted_app_25 qti-testscripts:binder  { transfer call };
@@ -93,6 +94,7 @@ userdebug_or_eng(`
   allow surfaceflinger qti-testscripts:binder { transfer call };
   allow system_server qti-testscripts:fifo_file read;
   binder_call(platform_app, qti-testscripts)
+  binder_call(platform_app_36, qti-testscripts)
   binder_call(system_app, qti-testscripts)
 
 # allow lmkd to kill tasks with positive oom_score_adj under memory pressure
